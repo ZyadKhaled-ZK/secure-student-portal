@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My Profile &middot; Secure Student Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Profile</h1>
+    <p class="muted">Your personal and academic information.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('profile_edit') }}">Edit contact details</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Personal information</h2>
+    <dl class="detail-list">
+      <div><dt>Full name</dt><dd>{{ record['full_name'] }}</dd></div>
+      <div><dt>Student ID</dt><dd><span class="mono">{{ record['student_id'] }}</span></dd></div>
+      <div><dt>Email</dt><dd>{{ record['email'] }}</dd></div>
+      <div><dt>Date of birth</dt><dd>{{ record['date_of_birth'] }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ record['phone'] }}</dd></div>
+      <div><dt>Address</dt><dd>{{ record['address'] }}</dd></div>
+      <div>
+        <dt>National ID <span class="tag">AES-256-GCM</span></dt>
+        <dd><span class="mono">{{ national_id }}</span></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Academic information</h2>
+    <dl class="detail-list">
+      <div><dt>Department</dt><dd>{{ record['department'] }}</dd></div>
+      <div><dt>Level</dt><dd>Level {{ record['level'] }}</dd></div>
+      <div><dt>GPA</dt><dd>{{ '%.2f'|format(record['gpa']) }} / 4.00</dd></div>
+      <div><dt>Completed credits</dt><dd>{{ record['credits'] }} / 160</dd></div>
+      <div>
+        <dt>Enrollment status</dt>
+        <dd><span class="badge status-{{ record['status']|lower }}">{{ record['status'] }}</span></dd>
+      </div>
+      <div><dt>Last updated</dt><dd>{{ record['updated_at'] }}</dd></div>
+    </dl>
+    <p class="hint">Academic records are maintained by the administration office.</p>
+  </section>
+</div>
+{% endblock %}

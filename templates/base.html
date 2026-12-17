@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Secure Student Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">SSP</span>
+        <span>Secure Student Portal</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        {% if g.get('user') %}
+          {% if g.user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_student_new') }}">Add Student</a>
+          {% else %}
+            <a href="{{ url_for('profile') }}">My Profile</a>
+            <a href="{{ url_for('profile_edit') }}">Edit Profile</a>
+          {% endif %}
+          <span class="user-chip">
+            <span class="user-email">{{ g.user.email }}</span>
+            <span class="role-badge role-{{ g.user.role }}">{{ g.user.role }}</span>
+          </span>
+          <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+            <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Secure Student Portal &middot; Software Security Project</div>
+  </footer>
+</body>
+</html>

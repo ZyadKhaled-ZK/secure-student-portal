@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% if mode == 'new' %}
+  {% set page_title = 'Add Student' %}
+{% else %}
+  {% set page_title = 'Edit Student ' ~ record['student_id'] %}
+{% endif %}
+{% block title %}{{ page_title }} &middot; Secure Student Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ page_title }}</h1>
+    {% if mode == 'new' %}
+      <p class="muted">Create a student account and academic record. The student can log in with the email and password you set.</p>
+    {% else %}
+      <p class="muted">Update the student&rsquo;s personal and academic information.</p>
+    {% endif %}
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+
+{% if errors.get('form') %}
+  <div class="flash flash-error" role="alert">{{ errors['form'] }}</div>
+{% endif %}
+
+<form method="post" novalidate class="card form-card"
+      action="{% if mode == 'new' %}{{ url_for('admin_student_new') }}{% else %}{{ url_for('admin_student_edit', record_id=record['id']) }}{% endif %}">
+
+  <fieldset>
+    <legend>Account</legend>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="student_id">Student ID</label>
+        {% if mode == 'new' %}
+          <input type="text" id="student_id" name="student_id" value="{{ form.get('student_id', '') }}"
+                 maxlength="9" placeholder="STU-12345" autocomplete="off" required>
+          <p class="hint">Format: STU- followed by 5 digits.</p>
+          {{ field_error(errors, 'student_id') }}
+        {% else %}
+          <input type="text" id="student_id" value="{{ record['student_id'] }}" disabled>
+          <p class="hint">Student IDs cannot be changed.</p>
+        {% endif %}
+      </div>
+      <div class="form-row">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="{{ form.get('email', '') }}"
+               maxlength="254" autocomplete="off" required>
+        {{ field_error(errors, 'email') }}
+      </div>
+      {% if mode == 'new' %}
+        <div class="form-row">
+          <label for="password">Initial password</label>
+          <input type="password" id="password" name="password" maxlength="20"
+                 autocomplete="new-password" required>
+          <p class="hint">8&ndash;20 characters, no spaces: uppercase, lowercase, a number and one of $ @ # %.</p>
+          {{ field_error(errors, 'password') }}
+        </div>
+        <div class="form-row">
+          <label for="confirm_password">Confirm password</label>
+          <input type="password" id="confirm_password" name="confirm_password" maxlength="20"
+                 autocomplete="new-password" required>
+          {{ field_error(errors, 'confirm_password') }}
+        </div>
+      {% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Personal information</legend>
+    <div class="form-grid">
+      <div class="form-row span-2">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}"
+               maxlength="30" required>
+        <p class="hint">2&ndash;30 characters: letters and spaces only.</p>
+        {{ field_error(errors, 'full_name') }}
+      </div>
+      <div class="form-row">
+        <label for="date_of_birth">Date of birth</label>
+        <input type="date" id="date_of_birth" name="date_of_birth"
+               value="{{ form.get('date_of_birth', '') }}" required>
+        {{ field_error(errors, 'date_of_birth') }}
+      </div>
+      <div class="form-row">
+        <label for="national_id">National ID</label>
+        <input type="text" id="national_id" name="national_id" value="{{ form.get('national_id', '') }}"
+               maxlength="14" inputmode="numeric" autocomplete="off" required>
+        <p class="hint">14 digits. Encrypted at rest with AES-256-GCM.</p>
+        {{ field_error(errors, 'national_id') }}
+      </div>
+      <div class="form-row">
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" name="phone" value="{{ form.get('phone', '') }}"
+               maxlength="20" required>
+        {{ field_error(errors, 'phone') }}
+      </div>
+      <div class="form-row">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" value="{{ form.get('address', '') }}"
+               maxlength="100" required>
+        {{ field_error(errors, 'address') }}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Academic information</legend>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="department">Department</label>
+        <select id="department" name="department" required>
+          {% for dept in departments %}
+            <option value="{{ dept }}" {% if form.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'department') }}
+      </div>
+      <div class="form-row">
+        <label for="level">Level</label>
+        <select id="level" name="level" required>
+          {% for lvl in levels %}
+            <option value="{{ lvl }}" {% if form.get('level') == lvl|string %}selected{% endif %}>Level {{ lvl }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'level') }}
+      </div>
+      <div class="form-row">
+        <label for="gpa">GPA (0.00 &ndash; 4.00)</label>
+        <input type="number" id="gpa" name="gpa" value="{{ form.get('gpa', '') }}"
+               min="0" max="4" step="0.01" inputmode="decimal" required>
+        {{ field_error(errors, 'gpa') }}
+      </div>
+      <div class="form-row">
+        <label for="credits">Completed credits (0 &ndash; 160)</label>
+        <input type="number" id="credits" name="credits" value="{{ form.get('credits', '') }}"
+               min="0" max="160" step="1" inputmode="numeric" required>
+        {{ field_error(errors, 'credits') }}
+      </div>
+      <div class="form-row">
+        <label for="status">Enrollment status</label>
+        <select id="status" name="status" required>
+          {% for st in statuses %}
+            <option value="{{ st }}" {% if form.get('status') == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'status') }}
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Add student' if mode == 'new' else 'Save changes' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

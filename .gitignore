@@ -1,0 +1,21 @@
+# virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# runtime data: database, logs, session secret (never commit)
+instance/
+*.db
+*.sqlite
+*.log
+
+# encryption keys (kept outside the project; just in case)
+*.key
+*.pem
+
+# local editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

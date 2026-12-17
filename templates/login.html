@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Log in &middot; Secure Student Portal{% endblock %}
+{% block content %}
+<section class="auth-layout{% if demo_accounts %} has-demo{% endif %}">
+  <div class="card auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to view your profile and academic records.</p>
+
+    {% if error %}
+      <div class="flash flash-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      <div class="form-row">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="{{ email }}" maxlength="254"
+               autocomplete="email" required autofocus>
+      </div>
+      <div class="form-row">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" maxlength="20"
+               autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <p class="muted center auth-alt">
+      Don't have an account? <a href="{{ url_for('register') }}">Register as a student</a>
+    </p>
+  </div>
+
+  {% if demo_accounts %}
+  <aside class="card demo-card" aria-labelledby="demo-heading">
+    <span class="demo-pill">Demo mode</span>
+    <h2 id="demo-heading">Demo accounts</h2>
+    <p class="muted">For local demonstration only. Click a button to sign in instantly, or type the credentials in the login form.</p>
+
+    <ul class="demo-list">
+      {% for account in demo_accounts %}
+        <li class="demo-account">
+          <div class="demo-account-head">
+            <span class="role-badge role-{{ account.role }}">{{ account.label }}</span>
+          </div>
+          <p class="demo-desc">{{ account.description }}</p>
+          <dl class="demo-creds">
+            <div><dt>Email</dt><dd><span class="mono">{{ account.email }}</span></dd></div>
+            <div><dt>Password</dt><dd><span class="mono">{{ account.password }}</span></dd></div>
+          </dl>
+          <form method="post" action="{{ url_for('demo_login', role=account.role) }}">
+            <button type="submit" class="btn btn-secondary btn-block">Log in as {{ account.label }}</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <p class="hint">Set the environment variable <span class="mono">PORTAL_DEMO_MODE=0</span> to hide this panel and disable instant demo login.</p>
+  </aside>
+  {% endif %}
+</section>
+{% endblock %}
